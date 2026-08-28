@@ -8,10 +8,6 @@
       arch = "darwin-arm64";
       hash = "sha256-J8oj2tKtYcEU2EgJLuAAeCxCb18uWau2Pl3Ba9Kry+k=";
     };
-    x86_64-darwin = {
-      arch = "darwin-x86_64";
-      hash = "sha256-FBk3hm1ByQbvzXUjUSsZPDXlDwLrz2Th9OVb+wbDxhM=";
-    };
   },
 }:
 
@@ -48,12 +44,20 @@ let
     sources.${stdenvNoCC.hostPlatform.system} or (throw ''
       nori: no release binary pinned for ${stdenvNoCC.hostPlatform.system}.
 
-      Upstream publishes darwin-arm64, darwin-x86_64, linux-arm64 and
-      linux-x86_64 assets. Only the two darwin ones are pinned here, because
-      those are the ones this package has been exercised on. To add a Linux
-      system, pin its hash in `sources` AND add `autoPatchelfHook` to
-      nativeBuildInputs — the Linux binaries are dynamically linked against
-      glibc, unlike the darwin ones which need no patching at all.
+      Only aarch64-darwin is pinned, because it is the only system this package
+      has been built and run on. Upstream also publishes darwin-x86_64,
+      linux-arm64 and linux-x86_64 assets; pass `sources` to callPackage to add
+      one. Two caveats before you do:
+
+        * x86_64-darwin — nixpkgs 26.11 has DROPPED this platform outright
+          ("Nixpkgs 26.11 has dropped support for x86_64-darwin"), so
+          legacyPackages.x86_64-darwin throws on evaluation. A hash alone would
+          not make it work; you also need a nixpkgs that still has the
+          platform, such as the 26.05-darwin branch.
+
+        * linux-* — those binaries are dynamically linked against glibc, unlike
+          the darwin ones which need no patching at all, so add
+          `autoPatchelfHook` to nativeBuildInputs as well.
     '');
 in
 stdenvNoCC.mkDerivation {

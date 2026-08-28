@@ -18,11 +18,20 @@
 
   outputs = { self, nixpkgs }:
     let
-      # Darwin only. Upstream ships Linux assets too, but they are dynamically
-      # linked against glibc and would need autoPatchelfHook; pinning a hash
-      # for a binary that has never been run here would be a claim this repo
-      # cannot back. pkgs/nori.nix throws a message explaining how to add one.
-      systems = [ "aarch64-darwin" "x86_64-darwin" ];
+      # One system, because one system is what this repo can actually build and
+      # run. Anything else here would be a claim it cannot back.
+      #
+      # x86_64-darwin is not merely untested — nixpkgs 26.11 has DROPPED the
+      # platform, so `legacyPackages.x86_64-darwin` throws on evaluation
+      # ("Nixpkgs 26.11 has dropped support for x86_64-darwin"; 26.05-darwin is
+      # the last branch that has it). Listing it here made `nix flake check`
+      # report it as an "incompatible system" and skip it, which reads like
+      # cross-compilation coverage and is really a dead entry.
+      #
+      # Upstream also ships linux-arm64 and linux-x86_64; those are dynamically
+      # linked against glibc and would need autoPatchelfHook. pkgs/nori.nix
+      # throws a message covering both cases.
+      systems = [ "aarch64-darwin" ];
       forAllSystems =
         f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
     in

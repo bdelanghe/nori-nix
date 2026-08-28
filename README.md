@@ -91,14 +91,24 @@ so no `install_name_tool` fixups are needed and nothing re-signs.
 
 ## Platforms
 
-`aarch64-darwin` and `x86_64-darwin`. Only `aarch64-darwin` has actually been
-run.
+`aarch64-darwin`, and only that. It is the one system this package has been
+built and run on, and the repo does not advertise any other.
 
-Upstream also publishes `linux-arm64` and `linux-x86_64` assets. They are not
-pinned here: unlike the darwin binaries they are dynamically linked against
-glibc and would need `autoPatchelfHook`, and shipping a hash for a binary that
-has never been executed here would be a claim this repo cannot back.
-`pkgs/nori.nix` throws a message explaining how to add one.
+Upstream publishes three more assets. Neither is pinned, for different reasons:
+
+- **`darwin-x86_64`** — nixpkgs 26.11 has **dropped** the platform, so
+  `legacyPackages.x86_64-darwin` throws during evaluation. A hash alone would
+  not help; you would also need a nixpkgs that still carries the platform, such
+  as the `26.05-darwin` branch. (An earlier revision of this repo listed
+  `x86_64-darwin` in `systems`; `nix flake check` quietly reported it as an
+  "incompatible system" and skipped it, which looked like coverage and was a
+  dead entry.)
+- **`linux-arm64` / `linux-x86_64`** — unlike the darwin binaries, these are
+  dynamically linked against glibc, so they need `autoPatchelfHook` on top of a
+  pinned hash.
+
+`pkgs/nori.nix` throws a message covering both cases. Pass `sources` to
+`callPackage` to add a platform.
 
 ## Bumping the version
 
